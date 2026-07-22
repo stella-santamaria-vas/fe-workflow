@@ -3,7 +3,9 @@
 # of the current branch's ticket (workflow step from the spec) plus the uncommitted
 # files, and a directive to run /catchup right away to recover the full state and
 # reconcile against the code before any new work. It only prompts /catchup when there
-# is a spec or code in flight, so plain master or meta sessions stay quiet.
+# is a spec or code in flight, so plain master or meta sessions stay quiet. On the very
+# first run in a repo (no .claude/my-config.md yet) it greets the dev and points them
+# to /config before anything else.
 #
 # Wired as a plugin hook in hooks/hooks.json (SessionStart, matcher
 # startup|clear|compact|resume), invoked via ${CLAUDE_PLUGIN_ROOT}. The spec it
@@ -17,6 +19,13 @@ branch="$(git branch --show-current 2>/dev/null)"
 [ -z "$branch" ] && exit 0
 
 root="$(git rev-parse --show-toplevel 2>/dev/null)"
+
+# First run in this repo: no personal config yet. Point to /config before anything else.
+if [ -n "$root" ] && [ ! -f "$root/.claude/my-config.md" ]; then
+  printf 'fe-workflow is not configured in this repo yet (no .claude/my-config.md). Run /config first to set your team, which resolves your Jira prefix and domains, and your chat language, before any other workflow command.\n'
+  exit 0
+fi
+
 spec="$root/.claude/specs/$branch.md"
 changes="$(git status --short 2>/dev/null | head -n 20)"
 
