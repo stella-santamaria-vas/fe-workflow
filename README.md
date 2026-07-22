@@ -2,6 +2,8 @@
 
 A spec-driven, human-in-the-loop workflow for resolving Jira tickets with Claude Code, packaged as a plugin. One command per step, and the dev holds every gate: the agent proposes, you approve, you commit, you push.
 
+**Status: experimental.** It lives in a personal account for now. Once the FE team adopts it, it moves to the `vas-dev` organization, where the whole team owns and maintains it.
+
 ## Install
 
 ```
@@ -11,12 +13,16 @@ A spec-driven, human-in-the-loop workflow for resolving Jira tickets with Claude
 
 Installed at the user level, but it ships **disabled by default**, so it only runs in the repos you turn it on in (see **Enabling it per repo** below). The first time you run it in a repo, it points you to `/config`, to set your team and chat language.
 
+**Private repo.** This repo is private, so to install it you need to be a collaborator with git access (the same access you use for the code repos). The marketplace clones over **SSH by default**, so your GitHub SSH key just works. If you only use HTTPS, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` before adding the marketplace.
+
 ## Update
 
 ```
 /plugin marketplace update fe-workflow
 /plugin update fe-workflow@fe-workflow
 ```
+
+Run these by hand when you want the latest. On a private repo, background auto-updates over HTTPS do not work (Claude Code disables the git credential helper for the background pull), but the manual update above always does.
 
 ## The flow
 
