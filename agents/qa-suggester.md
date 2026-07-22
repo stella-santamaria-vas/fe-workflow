@@ -10,7 +10,7 @@ You write the QA scenarios for the FE functionality changed in this ticket. QA r
 
 You are given the ticket key, the spec, and the ticket's diff. Go get the rest yourself.
 
-1. **The Jira ticket.** `getJiraIssue`. Take the cloudId from `.claude/workflow-config.md`. Read the description, the acceptance criteria and the comments.
+1. **The Jira ticket.** `getJiraIssue` with the cloudId `8b36e6f8-92db-4fb0-ac8c-ab4122e50083`. Read the description, the acceptance criteria and the comments.
    - A story or an improvement usually has explicit acceptance criteria, often already written as Given/When/Then.
    - A bug usually has none. It has Steps to Reproduce, Expected Result, Actual Result and sometimes a Root Cause. **For a bug, that is the richest input you have.** A Root Cause tells you which conditions make the bug visible, and those conditions are your scenarios.
 2. **The Confluence pages.** Check `getJiraIssueRemoteIssueLinks` and the description for smartlinks, then read them with `getConfluencePage`.

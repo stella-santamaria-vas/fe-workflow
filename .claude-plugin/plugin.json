@@ -1,5 +1,5 @@
 {
   "name": "fe-workflow",
   "description": "Spec-driven, human-in-the-loop workflow for resolving Jira tickets with Claude Code. One command per step, the dev holds every gate.",
-  "author": { "name": "Stella Santamaria" }
+  "defaultEnabled": false
 }

@@ -36,20 +36,8 @@ Then one command per step:
 
 ## The complete interaction, step by step
 
-- **`/setup`** (once per repo, by one person, and never again): the only command that is about the repo and not about a ticket. It writes the `## This repo` table in `workflow-config.md`, the values that change from one repo to the next: how you run one test file, what the pre-push hook checks, what the acceptance-criteria section is called, whether tickets carry a design mockup. And it replaces whatever the workflow carried from the repo it came from, **in the commands' `allowed-tools` too, not only in their text**. A command can only use a tool its `allowed-tools` declares, so a stale test command there means the tests are silently skipped and the command reports success. **You never run this in a repo that already has the workflow.**
-- **`/config`** (first run, re-runnable): asks your team (from `teams.md`) and your chat language, writes `my-config.md`. This is what lets the workflow resolve your Jira prefix and module. `/ticket` triggers it automatically the first time if `my-config.md` is missing.
-
-  `/setup` is the repo's, `/config` is yours. One person runs `/setup`, every dev runs `/config`.
-
-- **`/private` and `/share`** (the two sides of one decision, reversible): is the workflow yours alone, or the team's?
-
-  **`/private`** adds the workflow's files to `.git/info/exclude`, git's per-repo ignore list. That file **lives outside the working tree and never travels**, so nobody else's clone is affected and it shows up in no PR. Nothing is deleted, the workflow keeps working, git just stops looking. Use it when you are trying it out and the team is not. **The cost: your specs and your domains do not travel either, so the rules you write go back to being your notes instead of the team's contract.**
-
-  **`/share`** takes it out of the exclude, checks that nothing personal is about to travel (`my-config.md`, `settings.local.json`, `future-tickets.md`), and hands you the `git add` and `git commit`. **It never runs git.**
-
-  **`/private` is the one you can undo in silence. Once you push, `/share` is not reversible without a commit that everybody sees.** When in doubt, start private.
-
-  **One rule explains both:** `.git/info/exclude` only hides what git is **not already tracking**. If the workflow is already committed, `/private` cannot hide it, and it tells you so instead of pretending.
+- **Install and enable** (once per repo): the workflow is a plugin. You install it once at the user level, and enable it in each repo you want it in. It ships disabled, so it never turns on where it was not asked for. The README owns the exact steps.
+- **`/config`** (first run, re-runnable): asks your team (from the VAS team registry) and your chat language, writes `my-config.md`. This is what lets the workflow resolve your Jira prefix and module. The first run in a repo points you to it if `my-config.md` is missing.
 - **`/ticket <KEY>`:** checks you are on the ticket branch, fetches the Jira ticket, reads its type. Gathers all inputs (attachments, linked work items, Confluence pages, Figma mockup). Builds the spec section by section with you, pre-filling what it can and leaving marked gaps for the rest. Shows the Technical Plan (the strategy, a diagram of what changes, and the bullets) + Tasks and **writes the spec to disk only once you approve**. Then explains, as a tutor, what it understood and how it would solve it. Asks whether to implement now or later.
 - **`/implement`:** reads the spec and the Task checklist, runs the tasks one by one marking `[x]` as it goes, runs tests, explains.
 - **`/pr`:** builds the PR description (translated to English). You apply it.
@@ -312,48 +300,39 @@ The rules for writing a domain file are in `domains/README.md`.
 
 ## The file system: what lives where
 
-| File | What it holds |
-| --- | --- |
-| `specs/<KEY>.md` | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary on top). One per ticket. It ships in the ticket's PR and stops changing at merge |
-| `specs/<KEY>/` | Working drafts for a spike's document (`confluence-EN.md`). **Never committed.** The document lives in Confluence, the spec keeps the link |
-| `domains/<product>/<domain>.md` | The product's behavior, one file per domain. It outlives every ticket. See `domains/README.md` |
-| `team-conventions/<team>.md` | The team's process conventions (bugs, releases, TODOs), shared across its tickets |
-| `future-tickets.md` | **Yours.** Parking for out-of-scope findings, written by `/future-ticket` |
-| `teams.md` | The teams registry (team, Jira prefix, module) |
-| `workflow-config.md` | Org constants (cloudId, Jira URL) + the repo's constants, written by `/setup` |
-| `my-config.md` | **Yours.** Your personal config (team and chat language) |
-| `settings.json` | The team's permissions, hooks, and status line |
-| `settings.local.json` | **Yours.** Your own permissions, they override `settings.json` |
-| `.gitignore` | The line between the two: everything listed there is yours |
-| `workflow-style.md` | The communication style |
-| `workflow-guide.md` | The quick cheatsheet (open with `/guide`) |
-| `workflow-manual.md` | This manual |
-| `commands/*.md` | One file per command, plain Markdown you can read and tune |
-| `install/` | The kit for handing the workflow to another repo. See below. Nobody touches it during a ticket |
-| `CLAUDE.md` | The project's permanent technical conventions |
+| File | Where | What it holds |
+| --- | --- | --- |
+| `specs/<KEY>.md` | code repo (local) | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary on top). One per ticket. It ships in the ticket's PR and stops changing at merge |
+| `specs/<KEY>/` | code repo (local) | Working drafts for a spike's document (`confluence-EN.md`). **Never committed.** The document lives in Confluence, the spec keeps the link |
+| `domains/<product>/<domain>.md` | code repo (committed) | The product's behavior, one file per domain. It outlives every ticket. See `domains/README.md` |
+| `team-conventions/<team>.md` | code repo (committed) | The team's process conventions (bugs, releases, TODOs), shared across its tickets |
+| `future-tickets.md` | your machine | **Yours.** Parking for out-of-scope findings, written by `/future-ticket` |
+| `my-config.md` | your machine | **Yours.** Your personal config (team and chat language) |
+| `settings.local.json` | your machine | **Yours.** Your own permissions and plugin enablement, they override the plugin's `settings.json` |
+| `commands/*.md` `agents/*.md` | plugin | One file per command and subagent, plain Markdown you can read and tune |
+| `settings.json` `statusline.sh` `hooks/` | plugin | The permissions, status line, and hooks the workflow ships with |
+| `workflow-style.md` `workflow-guide.md` `workflow-manual.md` | plugin (`docs/`) | The style, the cheatsheet (open with `/guide`), and this manual |
+| `CLAUDE.md` | code repo | The project's permanent technical conventions |
 
 ## Team vs personal
 
-Everything in `.claude/` is the team's and gets committed, **except what `.claude/.gitignore` lists**. That is the whole rule. Open the file, it is five lines.
+Three homes, and the split is the whole model:
 
-| Yours, never committed | Why |
-| --- | --- |
-| `settings.local.json` | Your permissions |
-| `my-config.md` | Your team and your chat language |
-| `future-tickets.md` | Your parking list. A buffer of days, not the team's backlog |
-| `specs/<KEY>/` | Half-written spike documents. The published page lives in Confluence |
+| Where | What lives there | Travels how |
+| --- | --- | --- |
+| The plugin | the tooling: commands, subagents, hooks, statusline, `settings.json`, docs | `/plugin update` |
+| The code repo | `domains/` and `team-conventions/` (committed), the ticket `specs/<KEY>.md` (in the PR) | git, like any other file |
+| Your machine | `my-config.md`, `settings.local.json`, `future-tickets.md`, spike drafts under `specs/<KEY>/` | never |
 
-**Everything else is the team's**, including `specs/<KEY>.md`, `domains/` and `team-conventions/`. Your spec is the ticket's contract, and it belongs in the PR that resolves the ticket.
+The rule that matters: **the tooling is not in the code repo.** It is the plugin, one source, installed per machine. What the code repo carries is the product's behavior (`domains/`), the team's process (`team-conventions/`), and each ticket's contract (`specs/`). What stays on your machine is only yours.
 
-**The `.gitignore` lives inside `.claude/` on purpose.** A rule in your machine's global gitignore does not travel with the repo: on another dev's laptop your private files would show up as new and ride into a commit.
-
-**About `settings.json`.** It carries the team's defaults, including a `deny` on `git commit` and `git push`, so Claude never writes to git on your behalf. You can override any of it in your own `settings.local.json`, which git never sees.
+**About the plugin's `settings.json`.** It carries the team's defaults, including a `deny` on `git commit` and `git push`, so Claude never writes to git on your behalf. You can override any of it in your own `settings.local.json`, which git never sees.
 
 **Careful with `settings.local.json`.** Every time you answer a permission prompt with "yes, and do not ask again", the tool lands in its `allow` list, forever. After a few months that file is not a decision, it is a pile of yeses. Read it now and then, and delete what you did not mean to grant.
 
 ## Onboarding: your first ticket
 
-You do not install anything. You pull the repo and `.claude/` is already there.
+You install the plugin once at the user level and enable it in this repo (the README has the steps). The product context, the `domains/` and `team-conventions/`, comes with the repo.
 
 **Before your first ticket, twenty minutes:**
 
@@ -394,72 +373,34 @@ create the PR in GitHub                        you
 It is not a black box. Everything is plain Markdown you can read and edit:
 
 - **Change your team or language:** run `/config`, or edit `my-config.md`.
-- **Add or adjust a team:** edit `teams.md`.
-- **Change the tone:** edit `workflow-style.md`.
+- **Change the tone:** edit `workflow-style.md` in the plugin.
 - **Add a product rule:** edit the right `domains/<product>/<domain>.md`, or let `/wrap` consolidate it for you. A rule that changes gets **replaced**, never appended next to the old one.
 - **Add team conventions:** edit `team-conventions/<team>.md` (how the team does bugs, releases, TODOs), or let `/ticket` and `/wrap` capture them.
-- **Org constants (cloudId, Jira URL):** `workflow-config.md`.
-- **The commands themselves:** each one is a file in `commands/`. Read it, tweak the steps, add a gate. That is the point: anyone can iterate it.
+- **The commands, subagents, teams, or org constants:** they live in the plugin. Change them with a **PR to the plugin repo**, and everyone picks it up with `/plugin update`. That is the point: anyone can iterate it, and the change is reviewed before it spreads.
 
-## Handing the workflow to another repo
+## Distribution: how it ships and updates
 
-Everything this takes lives in `.claude/install/`.
+The workflow is a **Claude Code plugin**, so there is no kit to build and nothing to copy by hand. You install it from its marketplace, and updates arrive with `/plugin update`. Changes go through a **PR to the plugin repo**: merge is the new version, everyone picks it up with `/plugin update`. The README owns the exact install, enable, and update steps.
 
-| File | What it does |
-| --- | --- |
-| `make-kit.sh` | **You run this**, in this repo. It builds the zip you send |
-| `manifest.txt` | The list of what the workflow **is**. `make-kit.sh` obeys it |
-| `install.sh` | **They run this**, in their repo. It copies the files in |
-| `INSTALL.md` | Their instructions. It goes inside the zip |
+Two things stay out of the plugin on purpose, because they are not the tooling:
 
-```
-bash .claude/install/make-kit.sh
-```
+- **The product context** (`domains/`, `team-conventions/`) lives in each code repo, versioned with the code.
+- **Your personal files** (`my-config.md`, `settings.local.json`, `future-tickets.md`) stay on your machine.
 
-Out comes `workflow-para-BE.zip`. **That is the only thing you send.** They unzip it, run `install.sh` against their repo, open Claude Code, and run `/setup`, which adapts everything this repo's workflow carried from being a frontend repo: the test command, the pre-push checks, the name of the acceptance-criteria section, the design step. That is the whole handoff.
-
-### Why the manifest exists
-
-**`.claude/` is not just the workflow.** In this repo, three different things share the folder:
-
-| | What it is | Does it travel |
-| --- | --- | --- |
-| the workflow | the commands, the subagents, the manual, the spec system | yes |
-| the repo's adapter | `rules/`, `skills/`, the migration subagents. React, TanStack, moment | **no** |
-| your files | `my-config.md`, `settings.local.json`, `future-tickets.md` | **no** |
-
-They are indistinguishable by name. `agents/diff-reviewer.md` is the workflow and `agents/react-query-migration.md` is this repo, and they sit next to each other. Without the manifest, a backend team gets React coding rules delivered as if they were true, which is worse than getting nothing.
-
-**The manifest lists what goes, not what stays.** That is on purpose, and it is the whole safety property. Add a command and forget to list it: the other team is missing a command, they notice, they tell you. List what stays instead, add a React skill and forget it: it ships to backend and nobody finds out. The first mistake announces itself. The second does not.
-
-**`specs/`, `domains/` and `team-conventions/` travel empty.** The folder and its README, never the contents. Somebody else's tickets and another product's business rules are not context, they are lies planted in their repo.
-
-### Sending them a newer version
-
-```
-bash .claude/install/make-kit.sh          you, here: build the fresh zip
-bash install.sh /their/repo --update      them, from the unzipped kit: stages it, touches nothing
-/update                                   them, inside Claude Code: merges it
-```
-
-**An update is a merge, not a copy**, and that is not a limitation, it is the point. Once `/setup` has run, their files are not yours any more: `/setup` adapted some things, and **they may have customised others**. A dev who adds their own step to `/implement` is this workflow working as designed. The first improvement it ever got from outside a single head arrived exactly that way. `install.sh` overwrites nothing, ever.
-
-**What makes the merge reliable is the baseline.** On install, `install.sh` stashes a pristine copy of what it put there, in `.claude/.baseline/` (gitignored). With it, `/update` has three versions of every file, the same as git: what shipped, what they have, what is new. So it resolves the easy cases on its own and only asks about real conflicts. Without it, it has to ask about every difference, because it cannot tell their edit from an old version's.
-
-**`/update` then re-adapts what arrived**, reading their `## This repo` table in `workflow-config.md`. Otherwise a fresh `/implement` lands in a backend repo declaring `npm run test:codex` in its `allowed-tools`, and skips the tests in silence.
+The plugin ships pointed at the FE app repo (the test command, the feature-toggle skill, the acceptance-criteria section names). Adapting those to a non-FE repo is future work, the multi-repo refactor.
 
 ## First run: the initial config in detail
 
-The first time you use the workflow, run `/config` (or just run `/ticket`, which triggers the setup if `my-config.md` is missing). It asks two things and writes `my-config.md`:
+The first time you use the workflow in a repo, run `/config` (the first-run recap points you to it if `my-config.md` is missing). It asks two things and writes `my-config.md`:
 
-1. **Your team** (picked from `teams.md`): this sets your Jira ticket prefix and your module. For example, Genetics maps to the `GT-` prefix and the Genetics module.
+1. **Your team** (picked from the VAS team registry): this sets your Jira ticket prefix and your module. For example, Genetics maps to the `GT-` prefix and the Genetics module.
 2. **Your chat language:** the language the workflow talks to you in. Your personal work and the conversation are in your language. Anything pushed or shared is in English.
 
 You can re-run `/config` anytime to change either one.
 
 ## FAQs
 
-- **Do I lose my work on a `git pull`?** No. What is yours is listed in `.claude/.gitignore` and git never sees it. The rest is the team's, and a pull updates it like any other file.
+- **Do I lose my work on a `git pull`?** No. Your personal files (`my-config.md`, `settings.local.json`, `future-tickets.md`) stay on your machine and git never sees them. The `domains/` and `team-conventions/` are the team's, and a pull updates them like any other file.
 - **Can a ticket span several days?** Yes. State lives in files. Open a new chat on the ticket branch and run the next command, it continues from disk.
 - **What if I am on the wrong branch?** The ticket commands check the branch and stop you before doing anything.
 - **Where do I change the language?** `/config`.

@@ -1,18 +1,14 @@
 # Workflow cheatsheet: Jira tickets
 
-Quick reminder to move fast during day-to-day work. For the full story (what it is, why it exists, how it works, how to customize), read the **Manual**: `.claude/workflow-manual.md`.
+Quick reminder to move fast during day-to-day work. For the full story (what it is, why it exists, how it works, how to customize), read the **Manual**: `workflow-manual.md`.
 
 > **Hard rule (non-negotiable):** the assistant never runs `git commit` or `git push`, never appears as a co-author, never creates a PR, and never replies to a review comment. You drive git and GitHub. The one thing it posts is the QA scenarios, and it shows you the exact text and waits for your yes.
 
 ## First run
 
-**`/setup`, once per repo, by one person.** Only if the workflow is new in this repo. It writes the repo's constants into `workflow-config.md` (the test command, what the pre-push hook checks, the name of the acceptance-criteria section) and replaces whatever the workflow carried from the repo it came from. **You do not run this in a repo that already has the workflow.**
+**Install the plugin, then enable it in this repo.** The plugin ships disabled, so it only runs where you turn it on. Enable it per repo in `.claude/settings.local.json` (just you) or the repo's committed `.claude/settings.json` (the whole team). The README has the exact snippet.
 
-**`/config`, once per dev.** Pick your team and your chat language. It writes `.claude/my-config.md`, and from there the workflow knows your Jira prefix and module (from `teams.md`) and the language to talk to you in. If `my-config.md` is missing, `/ticket` triggers this automatically. Re-run `/config` anytime to change it.
-
-`/setup` is the repo's. `/config` is yours. They are not the same thing.
-
-**To hand the workflow to another team:** `bash .claude/install/make-kit.sh`. It builds the zip, and the zip is the only thing you send. The Manual explains what goes in it and what does not.
+**`/config`, once per dev.** Pick your team and your chat language. It writes `.claude/my-config.md`, and from there the workflow knows your Jira prefix and module (from the VAS team registry) and the language to talk to you in. If `my-config.md` is missing, the first run in the repo points you to it. Re-run `/config` anytime to change it.
 
 ## The commands
 
@@ -30,10 +26,6 @@ You (step 0): create the branch, named like the ticket key (`GT-XXXX`, `TOM-XXXX
 | `/status` | Show which step you are on (spec, implement, pr, review, wrap) + PR state |
 | `/catchup` | Recover the full state (git + spec) and reconcile it against the code before continuing, after a resume or a compaction |
 | `/config` | Set or change your team and chat language |
-| `/setup` | **Install the workflow in a new repo.** Once, by one person, never again |
-| `/update` | Merge a newer version of the workflow in, keeping your adaptations and whatever you customised |
-| `/private` | The workflow stops showing up in git. Yours alone, nobody else sees it |
-| `/share` | The workflow goes back into git, so the team can have it |
 | `/guide` | Show this cheatsheet |
 | `/future-ticket <what you found>` | Park an out-of-scope finding, and optionally leave a `TODO` in the code |
 | `/draft-ticket FT-X` | Draft the Jira (English) for a parked item |
@@ -120,16 +112,13 @@ Read-only helpers with a clean context. The commands call them, you never invoke
 
 ## Where things live (quick)
 
-| File | What it holds |
-| --- | --- |
-| `agents/` | The subagents the commands call (see the table above) |
-| `specs/<KEY>.md` | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary) |
-| `domains/<product>/<domain>.md` | The product's behavior, one file per domain. Outlives every ticket |
-| `team-conventions/<team>.md` | The team's process conventions (bugs, releases, TODOs) |
-| `future-tickets.md` | **Yours.** Parking for out-of-scope findings, via `/future-ticket` |
-| `teams.md` | Teams registry (team, Jira prefix, module) |
-| `workflow-config.md` | Org constants (cloudId, Jira URL) |
-| `my-config.md` | **Yours.** Your personal config (team and chat language) |
-| `.gitignore` | The line between the team's files and yours |
-| `workflow-style.md` | The communication style |
-| `workflow-manual.md` | The full manual (read once) |
+| File | Where it lives | What it holds |
+| --- | --- | --- |
+| `agents/` | plugin | The subagents the commands call (see the table above) |
+| `specs/<KEY>.md` | code repo (local) | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary) |
+| `domains/<product>/<domain>.md` | code repo (committed) | The product's behavior, one file per domain. Outlives every ticket |
+| `team-conventions/<team>.md` | code repo (committed) | The team's process conventions (bugs, releases, TODOs) |
+| `future-tickets.md` | your machine | **Yours.** Parking for out-of-scope findings, via `/future-ticket` |
+| `my-config.md` | your machine | **Yours.** Your personal config (team and chat language) |
+| `workflow-style.md` | plugin (`docs/`) | The communication style |
+| `workflow-manual.md` | plugin (`docs/`) | The full manual (read once) |

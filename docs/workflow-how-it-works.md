@@ -191,12 +191,12 @@ The hook reads three things (the branch, the spec, the current step) and prints 
 | No spec, code uncommitted | "code in flight, no spec", then "run /catchup" |
 | No spec, nothing uncommitted | nothing (stays silent on plain master or meta work) |
 
-It is wired in `settings.json`:
+It is wired in the plugin's `hooks/hooks.json`:
 
 ```json
 "SessionStart": [
   { "matcher": "startup|clear|compact|resume",
-    "hooks": [ { "type": "command", "command": "bash .claude/hooks/session-start-recap.sh" } ] }
+    "hooks": [ { "type": "command", "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/session-start-recap.sh" } ] }
 ]
 ```
 
@@ -221,7 +221,7 @@ The important part is that detection lives inside the readers, not inside the ho
 
 ## 8. The hooks in detail
 
-There are exactly two hooks. Both are optional conveniences, and both are wired in `settings.json` under `"hooks"`. This is the one part of the workflow that is specific to Claude Code's hook contract, so it is the first thing an adapter looks at.
+There are exactly two hooks. Both are optional conveniences, and both are declared in the plugin's `hooks/hooks.json`. This is the one part of the workflow that is specific to Claude Code's hook contract, so it is the first thing an adapter looks at.
 
 The contract, in general: the tool runs your script at a defined moment, hands it a JSON payload on stdin, and reads what the script prints on stdout to inject back into the agent's context. A hook can also block a tool call, though neither of these two does.
 
@@ -318,30 +318,28 @@ Subagents (`.claude/agents/*.md`) are read-only workers a command calls on its o
 
 ---
 
-## 12. The file system: committed, personal, and living
+## 12. The file system: shipped, committed, and personal
 
-Not everything in `.claude/` is the same kind of thing. Three categories share the folder, and the dividing line between them is a single file, `.claude/.gitignore`.
+Three kinds of thing, in three different homes. The machinery ships in the plugin; the product context and the specs live in the code repo; your own files stay on your machine.
 
 ```
-.claude/
- ├─ committed, per-ticket   →  specs/          (ephemeral, freezes at merge)
- ├─ committed, forever      →  domains/        (the team's contract)
- ├─ committed, machinery    →  commands/  agents/  hooks/  statusline.sh  settings.json
- └─ personal, git-excluded  →  my-config.md  settings.local.json  future-tickets.md
+the plugin     →  commands/  agents/  hooks/  statusline.sh  settings.json  docs/
+the code repo  →  specs/            (ephemeral, freezes at merge)
+                  domains/          (committed, the team's contract)
+                  team-conventions/ (committed)
+your machine   →  my-config.md  settings.local.json  future-tickets.md
 ```
 
-| Path | Lifecycle | Committed? |
+| Path | Home | Lifecycle |
 | --- | --- | --- |
-| `specs/<KEY>.md` | one per ticket, frozen at merge | yes, travels in the PR |
-| `domains/<product>/<domain>.md` | the product's behavior, outlives every ticket | yes, the team's contract |
-| `team-conventions/<team>.md` | how a team works | yes |
-| `commands/` `agents/` `hooks/` `statusline.sh` | the machinery | yes |
-| `settings.json` `teams.md` `workflow-config.md` | team config | yes |
-| `settings.local.json` | your permissions | no |
-| `my-config.md` | your team and chat language | no |
-| `future-tickets.md` | your parking list | no |
-| `specs/<KEY>/` | a spike's draft deliverable | no |
-| `.baseline/` `.update/` | self-update machinery | no |
+| `commands/` `agents/` `hooks/` `statusline.sh` `settings.json` | plugin | the machinery, updated with `/plugin update` |
+| `specs/<KEY>.md` | code repo | one per ticket, frozen at merge, travels in the PR |
+| `domains/<product>/<domain>.md` | code repo | the product's behavior, outlives every ticket, the team's contract |
+| `team-conventions/<team>.md` | code repo | how a team works, committed |
+| `settings.local.json` | your machine | your permissions and plugin enablement, git-excluded |
+| `my-config.md` | your machine | your team and chat language, git-excluded |
+| `future-tickets.md` | your machine | your parking list, git-excluded |
+| `specs/<KEY>/` | code repo (local) | a spike's draft deliverable, never committed |
 
 The one distinction an adapter must preserve is `specs/` versus `domains/`. A spec is ephemeral: it describes one ticket and stops mattering once merged. A domain is permanent: it describes how the product behaves, and the next person to touch that code inherits it. Lose that split and the domains turn into throwaway notes, which is the whole value gone.
 
@@ -353,14 +351,14 @@ The useful line for adapting is not "frontend versus backend". It is the tool-ag
 
 | Tool-agnostic core (this is "the workflow") | Claude Code plumbing (extension point) |
 | --- | --- |
-| State lives in the spec file | The `settings.json` `hooks` block + the 2 scripts |
+| State lives in the spec file | The `hooks/hooks.json` declaration + the 2 scripts |
 | `## Workflow` block = the state | `statusLine` + `statusline.sh` |
 | branch = ticket key = filename | `permissions.allow` / `deny` |
 | Commands are markdown prompts | `allowed-tools` frontmatter |
 | Agent = runtime, `grep` = state reader | |
 | `specs/` (ephemeral) vs `domains/` (living) | |
 
-When the workflow is copied into a new repo, a handful of FE-specific strings have to be repointed, or a command misbehaves quietly. Grep for each and replace every hit:
+When the same plugin is pointed at a new repo, a handful of FE-specific strings have to be repointed, or a command misbehaves quietly. Grep for each and replace every hit:
 
 | # | Repoint | Where | If you skip it |
 | --- | --- | --- | --- |
@@ -372,7 +370,7 @@ When the workflow is copied into a new repo, a handful of FE-specific strings ha
 | 6 | feature-toggle skill wiring | `ticket.md` `implement.md` `qa-scenarios.md` | a command invokes a skill that is not there |
 | 7 | `pre-write-verify.js` regex | `hooks/pre-write-verify.js` | the hook never fires |
 
-The `/setup` command walks one person through all of this once, right after the files are copied in. This section is the map of what it does and why.
+These are the FE-specific strings baked into the plugin today. Adapting them to a non-FE repo (so the same plugin can serve a backend) is the multi-repo refactor: future work, and this section is the map of what would have to change.
 
 ---
 

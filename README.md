@@ -9,7 +9,7 @@ A spec-driven, human-in-the-loop workflow for resolving Jira tickets with Claude
 /plugin install fe-workflow@fe-workflow
 ```
 
-Installed at the user level, so it works in every repo you open. After installing, run `/config` once to set your team and chat language.
+Installed at the user level, but it ships **disabled by default**, so it only runs in the repos you turn it on in (see **Enabling it per repo** below). The first time you run it in a repo, it points you to `/config`, to set your team and chat language.
 
 ## Update
 
@@ -37,9 +37,17 @@ This plugin ships the **tooling** only: the commands, subagents, hooks, statusli
 
 The workflow reads and writes those in whatever repo you are working in. They never travel in the plugin.
 
-## Per-repo setup
+## Enabling it per repo
 
-The plugin ships pointed at the FE app repo (test command, feature-toggle skill, section names). In a different repo, run `/setup` once to adapt those, or the commands will run the wrong build steps. See `commands/setup.md`.
+The plugin installs **off** (`defaultEnabled: false`), so it shows up only where you enable it. Two ways:
+
+- **Just you:** in that repo, add to `.claude/settings.local.json` (personal, git-excluded):
+  ```json
+  { "enabledPlugins": { "fe-workflow@fe-workflow": true } }
+  ```
+- **The whole team on that repo:** commit the same `enabledPlugins` block in the repo's `.claude/settings.json`. Everyone who has the plugin installed gets it enabled there, and nowhere else.
+
+The plugin ships pointed at the FE app repo (test command, feature-toggle skill, acceptance-criteria section names). Adapting those to a non-FE repo is future work, tracked as the multi-repo refactor.
 
 ## Contributing
 
