@@ -1,0 +1,11 @@
+{
+  "name": "fe-workflow",
+  "owner": { "name": "Stella Santamaria" },
+  "plugins": [
+    {
+      "name": "fe-workflow",
+      "source": "./",
+      "description": "The FE team's spec-driven, human-in-the-loop workflow for Claude Code."
+    }
+  ]
+}

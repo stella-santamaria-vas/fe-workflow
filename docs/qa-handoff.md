@@ -1,0 +1,133 @@
+# The QA Handoff
+
+At the PR, FE leaves two things for QA in **one comment on the Jira ticket**: the **QA Scenarios** (what QA should test) and the **FE Verification** (what FE already checked). Both are plain text, so QA consumes them with any tool.
+
+## What it is for
+
+Give QA better inputs the moment the code exists, without doing QA's job or signing off. FE narrows the surface: here is what to test, here is what is already covered, here is the short list only a human can check.
+
+## What it does, and what it does not
+
+| It does | It does not |
+| --- | --- |
+| List what QA should test about the FE that changed | Run the tests, or replace QA |
+| State what FE already verified, and the gaps | Sign off on quality (that is QA's call) |
+| Stay neutral text any QA tool can read | Integrate with a QA tool (TestRail, Xray, ...) |
+| Live in one Jira comment, edited in place | Go in the PR description (QA does not read PRs) |
+| Point at unconfirmed assumptions and neighbours | Claim coverage is complete |
+
+## Where it belongs in the workflow
+
+The handoff is not a step of its own. It rides on the ticket's Jira comment, and the normal steps produce, publish, and audit it:
+
+```
+  /ticket → /implement → /pr → /review-comments → /wrap
+                 │         │           │              │
+                 │         │           │              └─ audits both blocks (honesty)
+                 │         │           └─ regenerates both if the review changed code
+                 │         └─ publishes both blocks to the Jira comment
+                 └─ produces the FE Verification block (it runs the tools)
+
+  /qa-scenarios  →  owns the format, and creates or refreshes both on demand
+```
+
+## How it works
+
+The two blocks are built from different data, written into the spec, and copied into **one** Jira comment. That comment is edited in place, never duplicated, so QA always reads the current one.
+
+```
+  spec + diff + Jira/Confluence ─────▶  ## QA scenarios     ┐
+                                                            ├─▶  one Jira comment  ─▶  QA
+  tests that ran + diff + CI result ─▶  ## FE Verification  ┘     (edited in place)
+```
+
+## Where the data comes from
+
+| Block | Built from |
+| --- | --- |
+| QA Scenarios | the spec (Background, Feature Toggle, the `## Contract` unconfirmed assumptions), the PR diff, and the Jira/Confluence the ticket links |
+| FE Verification | the tests that actually ran, the PR diff (changed files), and the CI result (`gh pr checks`) |
+
+## Which command does what
+
+Created at the PR by `/pr`, updated in place by `/review-comments` and `/qa-scenarios`, audited by `/wrap`.
+
+| Command | Role in the handoff |
+| --- | --- |
+| `/qa-scenarios` | **Owns the format** of both blocks. Creates or refreshes them on demand |
+| `/implement` | **Produces** the FE Verification (it is the step that runs the tools) |
+| `/pr` | **Publishes** both blocks to the Jira comment, following `/qa-scenarios` |
+| `/review-comments` | **Regenerates** both when a review changed the code |
+| `/wrap` | **Audits** both are present and honest. It never writes them |
+
+`qa-suggester` (a subagent) writes the Gherkin. The dev approves every Jira write.
+
+## Output 1 — QA Scenarios
+
+What QA should test about the FE that changed, in Gherkin, one stable ID per scenario, readable without opening the code.
+
+```gherkin
+@GT1234-FILTER-01
+Scenario: The Trait filter offers the new option when the toggle is on
+  Given the "newTraits" feature toggle is on
+  When I open the Trait dropdown
+  Then a "Stature" option is listed
+```
+
+- One ID per scenario (`@KEY-NN`). IDs are stable, never renumbered.
+- Every `Then` is observable on screen, never "the helper returns X".
+
+## Output 2 — FE Verification
+
+What FE already checked, in neutral text. It maps each QA scenario to how it is covered.
+
+```
+## FE Verification
+> FE verification only. Not QA sign-off.
+
+Coverage: FE automated 6 of 15 scenarios · 0 by existing tests · 9 for QA
+Gates: CI on PR #NNNN ran type-check, lints and the full Vitest suite green.
+
+| QA scenario | Coverage  | Status     | Covered by              |
+| @KEY-01     | ➕ New     | ✅ Passed  | Widget.spec.tsx          |
+| @KEY-08     | 👀 Manual | Pending QA | visual, only in the app  |
+
+Tests that ran (green):          Source files this PR changed:
+- Widget.spec.tsx                - Widget.component.tsx
+                                 - Widget.styled.tsx (no spec)
+
+Material gaps (this ticket): <the caveat a table cell cannot hold>
+Suggested for QA: <what only QA can confirm>
+```
+
+Coverage, one state per scenario:
+
+| State | Meaning |
+| --- | --- |
+| ➕ New | a test this PR added asserts the scenario |
+| 🛡️ Existing | a pre-existing named test already guards it (regression) |
+| 👀 Manual | no test asserts it, QA verifies it by hand |
+
+**Status** is a separate axis: `✅ Passed` (the covering test passed) or `Pending QA` (a manual scenario, QA's to verify). It is never a bare dash that looks like a failure. In FE most rows are `👀 Manual`, because visual and UX behavior has no automated test. That is the honest picture, not a defect.
+
+## Why QA Scenarios are not Acceptance Criteria
+
+They answer different questions, and one is a floor for the other.
+
+| Acceptance Criteria | QA Scenarios |
+| --- | --- |
+| The product contract: what must be true for the feature | Concrete things to test about the FE that changed |
+| Written by the PM/BA, live in the ticket | Written from the spec plus the diff (by `qa-suggester`) |
+| Not tied to a specific code change | Tied to what this PR actually changed |
+| A floor | Go past the floor |
+
+The ACs are the **floor, not the index**. The QA Scenarios cover every AC, then hunt for what the ACs never mention: the toggle turned off, the neighbour that could regress, an unconfirmed BE assumption, the state nobody wrote down.
+
+## The rules that keep it clean
+
+- **One Jira comment, edited in place.** Never a second comment, never duplicated.
+- **Not in the PR description.** QA does not read PRs.
+- **All text, no attachments.** Any QA tool can consume it.
+- **FE Verification is never sign-off.** FE gives better inputs, QA keeps strategy, exploration, and the final quality call.
+
+The full format and honesty rules for both blocks live in `commands/qa-scenarios.md`, which owns them.

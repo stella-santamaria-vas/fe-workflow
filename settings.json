@@ -1,0 +1,55 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run test:codex *)",
+      "Bash(bash .github/skills/pr-generation/scripts/write_description.sh *)",
+      "Bash(bash .github/skills/pr-generation/scripts/apply_description.sh *)",
+      "Bash(bash .github/skills/pr-generation/scripts/collect_pr_context.sh *)",
+      "Bash(npx tsc --noEmit *)",
+      "Bash(npx oxlint *)",
+      "Bash(npx oxfmt *)",
+      "Bash(npx vitest:*)",
+      "Bash(npm run fmt)",
+      "Bash(npm run fmt:check)",
+      "Bash(npm run type-check)",
+      "Bash(node:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git status:*)",
+      "Bash(git branch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git stash list:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git remote:*)",
+      "Bash(git fetch:*)",
+      "Bash(cat:*)",
+      "Bash(ls:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(rg:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh issue view:*)"
+    ],
+    "deny": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(gh pr create:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(gh pr review:*)",
+      "Bash(gh issue comment:*)",
+      "mcp__atlassian__addWorklogToJiraIssue",
+      "mcp__atlassian__createCompassComponent",
+      "mcp__atlassian__createCompassComponentRelationship",
+      "mcp__atlassian__createCompassCustomFieldDefinition"
+    ],
+    "defaultMode": "acceptEdits"
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "bash ${CLAUDE_PLUGIN_ROOT}/statusline.sh"
+  }
+}
