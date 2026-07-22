@@ -33,7 +33,16 @@ If a source is missing, say so in one line and work with the rest. Never block o
 
 Gherkin. It reads as English, and any tool takes it: Cucumber, Playwright, TestRail, or a human.
 
-Every scenario carries a **stable ID as a tag**: `@<TICKET-KEY without the dash>-<AREA>-<NN>`, for example `@GT2998-PRESET-01`. The ID is what lets QA tie a scenario to a test and to its evidence. `<AREA>` is a short uppercase word for the screen or behavior under test.
+Every scenario carries two tags: a **stable ID** and a **category**. The ID is `@<TICKET-KEY without the dash>-<AREA>-<NN>`, for example `@GT2998-PRESET-01`. It lets QA tie a scenario to a test and to its evidence. `<AREA>` is a short uppercase word for the screen or behavior under test. The category is one of the six below, and it lets QA read the set as a checklist grouped by risk (QA asked for this):
+
+- `@happy-path` — the main success flow
+- `@negative` — invalid input, errors, failure states
+- `@edge` — boundaries and edge cases
+- `@validation` — field and form validation
+- `@permissions` — behavior gated by role or permission
+- `@regression` — a pre-existing behavior that could break
+
+Pick the **one** category that fits the scenario best. The tag line is the ID first, then the category: `@GT2998-PRESET-01 @regression`.
 
 ```gherkin
 Feature: <what changed, one line, in the user's words>
@@ -41,7 +50,7 @@ Feature: <what changed, one line, in the user's words>
   Background:
     Given <the setup every scenario needs: the partner, the feature toggle, the page>
 
-  @GT2998-PRESET-01
+  @GT2998-PRESET-01 @happy-path
   Scenario: <one behavior, stated as an outcome>
     Given <the starting state>
     When <the single action>
@@ -52,10 +61,10 @@ Feature: <what changed, one line, in the user's words>
 Rules of the format:
 
 - **One behavior per scenario.** If you need "and then" in the `When`, it is two scenarios.
-- **One ID per scenario, and exactly one.** Never stack two IDs on the same block. QA ties an ID to a test and to its evidence, so an ID that points at two things points at nothing.
+- **Exactly one ID and exactly one category per scenario.** The tag line is the ID then the category: `@GT2998-PRESET-01 @regression`. Never stack two IDs on one block: QA ties an ID to a test and to its evidence, so an ID that points at two things points at nothing. A category is a classification, not an ID, so it never counts as a second ID.
 - **The `Then` has to be observable on screen.** Not "the sort helper groups the ICC family first", but "the options appear in this exact order: ...".
 - **Put the shared setup in `Background`**, do not repeat it in every scenario.
-- Use `Scenario Outline` with an `Examples` table when the same behavior repeats over data (breeds, timezones, date formats). **An outline carries one ID, covering every row.** If the rows need to be told apart, they are separate scenarios with separate IDs.
+- Use `Scenario Outline` with an `Examples` table when the same behavior repeats over data (breeds, timezones, date formats). **An outline carries one ID and one category, covering every row.** If the rows need to be told apart, they are separate scenarios with separate IDs.
 - Group the scenarios by area, and let the IDs follow the groups.
 
 ## The deliverable is the scenarios, nothing else

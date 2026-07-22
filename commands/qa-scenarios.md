@@ -120,7 +120,7 @@ Suggested for QA: <what only they can confirm>
    - **No absolute disk path.** Paths are relative to the repo root.
    - **No preamble, no meta-commentary, no sign-off.**
    - **Every `Then` is observable on screen.** Not "the sort helper groups the ICC family first", but "the options appear in this exact order: ...". If a `Then` names a function, QA cannot run it.
-   - **One ID per scenario, exactly one.** A `Scenario Outline` carries one ID that covers every row.
+   - **One ID and one category tag per scenario, exactly one each.** The tag line is the ID plus a category from the canonical list (`@happy-path`, `@negative`, `@edge`, `@validation`, `@permissions`, `@regression`), e.g. `@GT2998-PRESET-01 @regression`. A `Scenario Outline` carries one ID and one category that cover every row.
 
    This text goes straight into a Jira ticket the whole team reads. A tester will act on it without being able to check it against the code.
 

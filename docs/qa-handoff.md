@@ -75,14 +75,14 @@ Created at the PR by `/pr`, updated in place by `/review-comments` and `/qa-scen
 What QA should test about the FE that changed, in Gherkin, one stable ID per scenario, readable without opening the code. The block is headed `## Suggested QA scenarios`, with a one-line note under it that keeps it a suggestion: `> Suggested by FE. QA decides what to test.`
 
 ```gherkin
-@GT1234-FILTER-01
+@GT1234-FILTER-01 @happy-path
 Scenario: The Trait filter offers the new option when the toggle is on
   Given the "newTraits" feature toggle is on
   When I open the Trait dropdown
   Then a "Stature" option is listed
 ```
 
-- One ID per scenario (`@KEY-NN`). IDs are stable, never renumbered.
+- One ID per scenario (`@KEY-NN`), plus a category tag (`@happy-path`, `@negative`, `@edge`, `@validation`, `@permissions`, `@regression`) so QA can read it as a categorized checklist. IDs are stable, never renumbered.
 - Every `Then` is observable on screen, never "the helper returns X".
 
 ## Output 2 — FE Verification
