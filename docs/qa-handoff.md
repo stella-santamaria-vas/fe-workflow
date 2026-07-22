@@ -1,10 +1,18 @@
 # The QA Handoff
 
-At the PR, FE leaves two things for QA in **one comment on the Jira ticket**: the **QA Scenarios** (what QA should test) and the **FE Verification** (what FE already checked). Both are plain text, so QA consumes them with any tool.
+At the PR, FE leaves two things for QA in **one comment on the Jira ticket**: the **Suggested QA scenarios** (what QA should test) and the **FE Verification** (what FE already checked). Both are plain text, so QA consumes them with any tool.
 
 ## What it is for
 
 Give QA better inputs the moment the code exists, without doing QA's job or signing off. FE narrows the surface: here is what to test, here is what is already covered, here is the short list only a human can check.
+
+## Agnostic by design
+
+The handoff is deliberately **agnostic to any QA tool or process**. It does not assume TestRail, Xray, a spreadsheet, or a particular AI workflow. It is plain, ID-tagged text, so it adapts to whatever each QA team already uses. That matters here: the teams do not all work the same way, and a handoff coupled to one tool would fit one team and fail the rest.
+
+**FE's output is meant to be QA's input.** FE does not run QA's process. It produces a clean, structured artifact (the QA Scenarios and the FE Verification) that QA feeds into their own tool, their own AI workflow, or their own manual pass. The stable IDs and the neutral text are what make it consumable that way, by a person or by a machine.
+
+It is a floor QA builds on, not a ceiling that dictates how they test.
 
 ## What it does, and what it does not
 
@@ -36,9 +44,9 @@ The handoff is not a step of its own. It rides on the ticket's Jira comment, and
 The two blocks are built from different data, written into the spec, and copied into **one** Jira comment. That comment is edited in place, never duplicated, so QA always reads the current one.
 
 ```
-  spec + diff + Jira/Confluence ─────▶  ## QA scenarios     ┐
-                                                            ├─▶  one Jira comment  ─▶  QA
-  tests that ran + diff + CI result ─▶  ## FE Verification  ┘     (edited in place)
+  spec + diff + Jira/Confluence ─────▶  ## Suggested QA scenarios  ┐
+                                                                   ├─▶  one Jira comment  ─▶  QA
+  tests that ran + diff + CI result ─▶  ## FE Verification         ┘     (edited in place)
 ```
 
 ## Where the data comes from
@@ -62,9 +70,9 @@ Created at the PR by `/pr`, updated in place by `/review-comments` and `/qa-scen
 
 `qa-suggester` (a subagent) writes the Gherkin. The dev approves every Jira write.
 
-## Output 1 — QA Scenarios
+## Output 1 — Suggested QA scenarios
 
-What QA should test about the FE that changed, in Gherkin, one stable ID per scenario, readable without opening the code.
+What QA should test about the FE that changed, in Gherkin, one stable ID per scenario, readable without opening the code. The block is headed `## Suggested QA scenarios`, with a one-line note under it that keeps it a suggestion: `> Suggested by FE. QA decides what to test.`
 
 ```gherkin
 @GT1234-FILTER-01

@@ -58,7 +58,7 @@ Everything about the ticket's life is written in this file, so that a fresh sess
 | `## Tasks` | The executable breakdown, one checkbox each | `/implement`, the statusline |
 | `## Contract` | Assumptions FE builds against, each `unconfirmed` | `/qa-scenarios`, `/wrap` |
 | `## Pending` | Loose ends that do not block | `/catchup`, `/wrap` |
-| `## QA scenarios` | Gherkin for QA + the Jira comment id marker | `/pr`, `/review-comments`, `/wrap` |
+| `## Suggested QA scenarios` | Gherkin for QA + the Jira comment id marker | `/pr`, `/review-comments`, `/wrap` |
 | `## FE Verification` | What FE actually checked, in neutral text | `/pr` publishes it, `/wrap` audits it |
 
 Some sections only exist for some ticket types. A bug adds `## Issue` and `## Technical explanation`, a release adds `## Release TODOs`.

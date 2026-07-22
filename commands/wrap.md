@@ -87,7 +87,7 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
 
 5. **Audit the QA scenarios. This step never writes them.** `/pr` published them and `/review-comments` kept them current. Here you only check that both copies exist.
 
-   a. **In the spec?** Read the `## QA scenarios` section of `.claude/specs/<branch>.md` and its marker:
+   a. **In the spec?** Read the `## Suggested QA scenarios` section of `.claude/specs/<branch>.md` and its marker:
 
       ```markdown
       <!-- qa-scenarios: jira-comment=446429 -->

@@ -127,7 +127,7 @@ BE │ the API, however │──►    FE dev     ────┤ the contract 
 | Role | What it gives you | What you leave it |
 | --- | --- | --- |
 | **BE** | The API. Sometimes decided before you start, sometimes after, sometimes never written down | The `## Contract` note: what FE is about to build against, posted on the Jira for BE to correct |
-| **QA** | The bugs it finds on the feature environment, which land back in the Jira | The `## QA scenarios` section: what to test, in Gherkin, readable without opening the code |
+| **QA** | The bugs it finds on the feature environment, which land back in the Jira | The `## Suggested QA scenarios` section: what to test, in Gherkin, readable without opening the code |
 
 **Neither artifact waits for the other side.** The note goes out whether BE picked up its ticket first or not, because it is emitted at **your** moment of decision, which is the moment you are about to be wrong.
 

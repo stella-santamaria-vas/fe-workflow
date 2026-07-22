@@ -30,7 +30,7 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
 
 | Where | What it is for | Who reads it |
 | --- | --- | --- |
-| `## QA scenarios` in `.claude/specs/<branch>.md` | The versioned copy. Travels in the PR **if the dev commits the spec** | The next dev, and `/wrap` |
+| `## Suggested QA scenarios` in `.claude/specs/<branch>.md` | The versioned copy. Travels in the PR **if the dev commits the spec** | The next dev, and `/wrap` |
 | A **comment on the Jira ticket** | The actual delivery | **QA** |
 
 **Both are written together, every time.** They never drift apart, because nothing writes one without writing the other.
@@ -126,12 +126,13 @@ Suggested for QA: <what only they can confirm>
 
    **IDs are stable.** A scenario that survives keeps its ID. Never renumber to close a gap left by a deleted one. QA may already have a test tied to that ID.
 
-5. **Write them into the spec**, as a `## QA scenarios` section. Its first line is an HTML comment that carries the id of the Jira comment, so the next run knows what to edit:
+5. **Write them into the spec**, as a `## Suggested QA scenarios` section. Its first line is an HTML comment that carries the id of the Jira comment, followed by a one-line note that frames the block as a suggestion, not a mandate, so the next run knows what to edit:
 
    ```markdown
-   ## QA scenarios
+   ## Suggested QA scenarios
 
    <!-- qa-scenarios: jira-comment=none -->
+   > Suggested by FE. QA decides what to test.
    ```
 
    **Never overwrite the section in silence.** If it already exists, show the dev what changed, by ID: which are new, which changed, which disappeared. **A scenario that disappears is the one to look at.**
@@ -142,7 +143,7 @@ Suggested for QA: <what only they can confirm>
 
 6. **Publish to the Jira ticket, as one comment that you keep editing.** Use `mcp__atlassian__addCommentToJiraIssue` with the cloudId `8b36e6f8-92db-4fb0-ac8c-ab4122e50083` and `contentFormat: markdown`, so the Gherkin renders as a code block. **QA does not read PRs. This comment is the delivery.**
 
-   **The comment body is both blocks: the `## QA scenarios` and, if the spec has it, the `## FE Verification` block, verbatim.** `/implement` writes the FE Verification into the spec. Here you only copy it into the comment under the scenarios. If there is no `## FE Verification` section yet, publish the scenarios alone.
+   **The comment body is both blocks: the `## Suggested QA scenarios` and, if the spec has it, the `## FE Verification` block, verbatim.** `/implement` writes the FE Verification into the spec. Here you only copy it into the comment under the scenarios. If there is no `## FE Verification` section yet, publish the scenarios alone.
 
    - **The marker says `jira-comment=none`:** call it without `commentId`. It creates the comment. **Write the new id into the marker.**
    - **The marker carries an id:** pass it as `commentId`. It **updates that same comment in place.** No second comment, no thread for QA to dig through.
