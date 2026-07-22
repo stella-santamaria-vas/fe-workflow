@@ -302,7 +302,7 @@ The rules for writing a domain file are in `domains/README.md`.
 
 | File | Where | What it holds |
 | --- | --- | --- |
-| `specs/<KEY>.md` | code repo (local) | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary on top). One per ticket. It ships in the ticket's PR and stops changing at merge |
+| `specs/<KEY>.md` | code repo (committed) | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary on top). One per ticket. It ships in the ticket's PR and stops changing at merge |
 | `specs/<KEY>/` | code repo (local) | Working drafts for a spike's document (`confluence-EN.md`). **Never committed.** The document lives in Confluence, the spec keeps the link |
 | `domains/<product>/<domain>.md` | code repo (committed) | The product's behavior, one file per domain. It outlives every ticket. See `domains/README.md` |
 | `team-conventions/<team>.md` | code repo (committed) | The team's process conventions (bugs, releases, TODOs), shared across its tickets |

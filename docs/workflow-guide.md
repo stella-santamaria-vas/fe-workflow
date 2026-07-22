@@ -115,7 +115,7 @@ Read-only helpers with a clean context. The commands call them, you never invoke
 | File | Where it lives | What it holds |
 | --- | --- | --- |
 | `agents/` | plugin | The subagents the commands call (see the table above) |
-| `specs/<KEY>.md` | code repo (local) | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary) |
+| `specs/<KEY>.md` | code repo (committed) | The full ticket spec (sections + Domains + Technical Plan + Tasks + Pending + `/wrap` summary) |
 | `domains/<product>/<domain>.md` | code repo (committed) | The product's behavior, one file per domain. Outlives every ticket |
 | `team-conventions/<team>.md` | code repo (committed) | The team's process conventions (bugs, releases, TODOs) |
 | `future-tickets.md` | your machine | **Yours.** Parking for out-of-scope findings, via `/future-ticket` |

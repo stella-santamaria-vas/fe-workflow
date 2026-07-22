@@ -38,8 +38,9 @@ This plugin ships the **tooling** only: the commands, subagents, hooks, statusli
 
 | Lives in the CODE repo (committed) | Lives on your machine (local) |
 | --- | --- |
-| `domains/` — how the product behaves | per-ticket specs (`.claude/specs/`, gitignored) |
-| `team-conventions/` — how the team works | `my-config.md`, `settings.local.json`, `future-tickets.md` |
+| `domains/` — how the product behaves | `my-config.md` — your team and language |
+| `team-conventions/` — how the team works | `settings.local.json` — your permissions |
+| per-ticket `specs/<KEY>.md` — the ticket's contract, ships in its PR | `future-tickets.md` — your parking list |
 
 The workflow reads and writes those in whatever repo you are working in. They never travel in the plugin.
 
