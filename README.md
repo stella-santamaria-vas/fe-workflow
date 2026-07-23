@@ -13,7 +13,7 @@ A spec-driven, human-in-the-loop workflow for resolving Jira tickets with Claude
 
 Installed at the user level, but it ships **disabled by default**, so it only runs in the repos you turn it on in (see **Enabling it per repo** below). The first time you run it in a repo, it points you to `/config`, to set your team and chat language.
 
-**Private repo.** This repo is private, so to install it you need to be a collaborator with git access (the same access you use for the code repos). The marketplace clones over **SSH by default**, so your GitHub SSH key just works. If you only use HTTPS, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` before adding the marketplace.
+The marketplace clones over SSH by default. If `/plugin marketplace add` fails and you do not use SSH, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` and retry.
 
 ## Update
 
@@ -22,7 +22,7 @@ Installed at the user level, but it ships **disabled by default**, so it only ru
 /plugin update fe-workflow@fe-workflow
 ```
 
-Run these by hand when you want the latest. On a private repo, background auto-updates over HTTPS do not work (Claude Code disables the git credential helper for the background pull), but the manual update above always does.
+Run these by hand when you want the latest.
 
 ## The flow
 
