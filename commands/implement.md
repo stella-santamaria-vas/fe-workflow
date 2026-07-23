@@ -140,7 +140,18 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
 
 12. **Pending check, then close.**
    - If `## Pending` still has open items, ask the dev whether to resolve any now. Mark resolved ones `- [x]` so they stop being reminded.
-   - **Explain (tutor mode):** what you did technically, why, and what solution you applied, grounded.
-   - **Short closing summary:** what you did, the step you are on now (implement done), and the exact next command. Answering in the chat does not advance, they run the command.
+   - **Explain the ticket in plain, human language, with these three fixed sections, in order** (titles in the dev's chat language). This is the most important part of the closing, and the _how_ matters as much as the sections:
+     - Talk like a person, not a tech doc. Simple from the very first sentence: do NOT go fancy and then apologize and translate to human, do it human from the start. If you never talked fancy, there is nothing to apologize for.
+     - Low-level and concrete, never abstract: name things you can see ("the screen", "the trait list", "the names", "a switch on/off"), never architecture concepts or pattern names. Banned words: "canonical", "vocabulary", "layer", "entry point", "scaffolding", "byte-identical", "propagate", "gated".
+     - Translate every technical term into everyday words (toggle = a switch on/off). One idea per short sentence. Real inline examples always (`"BC" → "BWC"`).
+     - Assume the dev does NOT have the ticket in their head (they did not solve it, the assistant did): it is onboarding from zero, not a summary for experts. Test: would someone who never touched the code, just waking up, get it? If a sentence needs re-reading, it is wrong.
+
+     The three sections:
+     1. **What the ticket asked** — which screen or feature, and 1-2 points of what it wanted, with the key detail (e.g. "this only happens with the toggle on; off, nothing changes").
+     2. **What you did** — numbered points, one per real change, what and why, short.
+     3. **The files (N)** — one bullet per touched file, a plain one-line description of each.
+
+     Close by offering to go deeper, simply: "if you want, I explain any point further, but simple."
+   - **Then, SEPARATELY (never mixed into the human explanation), the hard facts:** tests run, gates green, the `## FE Verification` block, the step you are on now (implement done), and the exact next command. Answering in the chat does not advance, they run the command.
      - **If the ticket produced code** (including a spike's POC): the dev creates the PR in GitHub and then runs `/pr`.
      - **If it produced no code** (a spike whose only deliverable is the document): there is nothing to review, so it goes straight to `/wrap`. Do not send them to `/pr`.
