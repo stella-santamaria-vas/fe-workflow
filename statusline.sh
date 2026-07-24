@@ -5,8 +5,9 @@
 # Colors: done green, in progress yellow (#fcba03), pending gray, skipped dim gray (»).
 # (no branch: the terminal already shows that natively)
 #
-# To enable it, in .claude/settings.json:
-#   "statusLine": { "type": "command", "command": "bash .claude/statusline.sh" }
+# /config wires this in automatically: it copies this file to ~/.claude/fe-workflow-statusline.sh
+# and sets "statusLine" in the repo's .claude/settings.local.json to run it. A plugin cannot set
+# the statusLine field itself (only agent and subagentStatusLine), so /config does it.
 #
 # Note: if this does not run well on your shell, use the native /statusline
 # command and describe what you want (read the ## Workflow block and the ## Tasks

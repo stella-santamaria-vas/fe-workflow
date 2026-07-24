@@ -258,7 +258,7 @@ That pattern matches a JavaScript or TypeScript frontend tree. A backend repo in
 
 ## 9. The statusline
 
-Wired in `settings.json` as `"statusLine"`, it reads the same `## Workflow` block on every draw and prints the colored pipeline. It is pure presentation: it reads state, it never writes it.
+Wired by `/config` into the repo's `.claude/settings.local.json` as `"statusLine"` (a plugin cannot set that field itself, so `/config` copies the script to `~/.claude/` and points the setting at it), it reads the same `## Workflow` block on every draw and prints the colored pipeline. It is pure presentation: it reads state, it never writes it.
 
 ```
 spec ✓  →  implement ◉ 2/3  →  pr ◌  →  review ◌  →  wrap ◌
