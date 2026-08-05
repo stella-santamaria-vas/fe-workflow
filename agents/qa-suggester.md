@@ -33,7 +33,7 @@ If a source is missing, say so in one line and work with the rest. Never block o
 
 Gherkin. It reads as English, and any tool takes it: Cucumber, Playwright, TestRail, or a human.
 
-Every scenario carries two tags: a **stable ID** and a **category**. The ID is `@<TICKET-KEY without the dash>-<AREA>-<NN>`, for example `@GT2998-PRESET-01`. It lets QA tie a scenario to a test and to its evidence. `<AREA>` is a short uppercase word for the screen or behavior under test. The category is one of the six below, and it lets QA read the set as a checklist grouped by risk (QA asked for this):
+Every scenario carries two tags: a **stable ID** and a **category**. The ID is `@<TICKET-KEY without the dash>-<NN>`, for example `@GT2998-07`. It is a plate, not a title: it exists so QA can tie a scenario to a test and to its evidence, and the `Scenario:` line is what says what it is about. Number them in reading order, starting at `01`, and encode nothing else in them. The category is one of the six below, and it lets QA read the set as a checklist grouped by risk (QA asked for this):
 
 - `@happy-path` — the main success flow
 - `@negative` — invalid input, errors, failure states
@@ -42,30 +42,55 @@ Every scenario carries two tags: a **stable ID** and a **category**. The ID is `
 - `@permissions` — behavior gated by role or permission
 - `@regression` — a pre-existing behavior that could break
 
-Pick the **one** category that fits the scenario best. The tag line is the ID first, then the category: `@GT2998-PRESET-01 @regression`.
+Pick the **one** category that fits the scenario best. The tag line is the ID first, then the category: `@GT2998-07 @regression`.
+
+### Group them by acceptance criterion
+
+The scenarios are grouped by the ticket's acceptance criteria, with a banner comment over each group. **This is the one thing QA cannot work out on its own: which scenarios the ticket asked for, and which ones FE went and found.**
+
+Number the acceptance criteria by their order in the ticket's **Acceptance Criteria** section, top to bottom, whatever shape they arrive in (a table with a "Scenario Name" column, a numbered list, plain prose). The first one is `AC1`.
+
+Right under the `Feature:` line goes one legend line per acceptance criterion, because `AC1` on its own means nothing to someone who is not looking at the ticket.
 
 ```gherkin
 Feature: <what changed, one line, in the user's words>
+  # AC1 = <the acceptance criterion, one line, in the ticket's own words>
+  # AC2 = <...>
 
   Background:
     Given <the setup every scenario needs: the partner, the feature toggle, the page>
 
-  @GT2998-PRESET-01 @happy-path
+  # ========== AC1 — <the same one line> ==========
+
+  @GT2998-01 @happy-path
   Scenario: <one behavior, stated as an outcome>
     Given <the starting state>
     When <the single action>
     Then <the observable result>
     And <another observable result>
+
+  # ========== Beyond the AC — found by FE ==========
+
+  @GT2998-07 @regression
+  Scenario: <a behavior no acceptance criterion asked for>
 ```
+
+Rules for the banners:
+
+- **One banner per acceptance criterion**, in the ticket's order, plus **one final banner** `# ========== Beyond the AC — found by FE ==========` for everything the acceptance criteria do not ask for. Nothing else gets a banner.
+- **A banner with no scenarios under it is a coverage gap, not a formatting problem.** Leave the banner where it is and report it in the `### For the dev` block: the ticket asked for something and nothing covers it.
+- **Never group by feature toggle state.** Every scenario already declares the toggle in its `Given`, and a banner repeating it is the same fact stated twice.
+- **The banner never repeats what the IDs or the `Scenario:` lines already say.** If it does not name an acceptance criterion, it should not exist.
+- If a scenario fits two acceptance criteria, it goes under the first one. One ID, one place.
+- When the ticket has no acceptance criteria at all (usually a bug), skip the legend and the banners entirely. There is nothing to group by.
 
 Rules of the format:
 
 - **One behavior per scenario.** If you need "and then" in the `When`, it is two scenarios.
-- **Exactly one ID and exactly one category per scenario.** The tag line is the ID then the category: `@GT2998-PRESET-01 @regression`. Never stack two IDs on one block: QA ties an ID to a test and to its evidence, so an ID that points at two things points at nothing. A category is a classification, not an ID, so it never counts as a second ID.
+- **Exactly one ID and exactly one category per scenario.** The tag line is the ID then the category: `@GT2998-07 @regression`. Never stack two IDs on one block: QA ties an ID to a test and to its evidence, so an ID that points at two things points at nothing. A category is a classification, not an ID, so it never counts as a second ID.
 - **The `Then` has to be observable on screen.** Not "the sort helper groups the ICC family first", but "the options appear in this exact order: ...".
 - **Put the shared setup in `Background`**, do not repeat it in every scenario.
 - Use `Scenario Outline` with an `Examples` table when the same behavior repeats over data (breeds, timezones, date formats). **An outline carries one ID and one category, covering every row.** If the rows need to be told apart, they are separate scenarios with separate IDs.
-- Group the scenarios by area, and let the IDs follow the groups.
 
 ## The deliverable is the scenarios, nothing else
 

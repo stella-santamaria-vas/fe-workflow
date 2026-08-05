@@ -75,14 +75,25 @@ Created at the PR by `/pr`, updated in place by `/review-comments` and `/qa-scen
 What QA should test about the FE that changed, in Gherkin, one stable ID per scenario, readable without opening the code. The block is headed `## Suggested QA scenarios`, with a one-line note under it that keeps it a suggestion: `> Suggested by FE. QA decides what to test.`
 
 ```gherkin
-@GT1234-FILTER-01 @happy-path
-Scenario: The Trait filter offers the new option when the toggle is on
-  Given the "newTraits" feature toggle is on
-  When I open the Trait dropdown
-  Then a "Stature" option is listed
+Feature: The Trait filter offers the standardized traits
+  # AC1 = Traits must follow the naming and grouping defined in the ticket
+
+  # ========== AC1 — Traits must follow the naming and grouping ==========
+
+  @GT1234-01 @happy-path
+  Scenario: The Trait filter offers the new option when the toggle is on
+    Given the "newTraits" feature toggle is on
+    When I open the Trait dropdown
+    Then a "Stature" option is listed
+
+  # ========== Beyond the AC — found by FE ==========
+
+  @GT1234-06 @regression
+  Scenario: The neighbouring Variables screen keeps the old trait names
 ```
 
-- One ID per scenario (`@KEY-NN`), plus a category tag (`@happy-path`, `@negative`, `@edge`, `@validation`, `@permissions`, `@regression`) so QA can read it as a categorized checklist. IDs are stable, never renumbered.
+- One ID per scenario (`@KEY-NN`), plus a category tag (`@happy-path`, `@negative`, `@edge`, `@validation`, `@permissions`, `@regression`) so QA can read it as a categorized checklist. IDs are stable, never renumbered. The ID is a plate, not a title: what a scenario is about is the `Scenario:` line.
+- **Banner comments group the scenarios by the ticket's acceptance criteria**, with a final `Beyond the AC` group for what FE found on its own. That split is what tells QA which scenarios the ticket asked for and which ones are extra risk FE surfaced. A legend under `Feature:` says what each `ACn` is.
 - Every `Then` is observable on screen, never "the helper returns X".
 
 ## Output 2 — FE Verification

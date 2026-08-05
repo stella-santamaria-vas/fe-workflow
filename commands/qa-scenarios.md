@@ -116,15 +116,16 @@ Suggested for QA: <what only they can confirm>
 
    **If the subagent returned a `### For the dev — not published` block, that is not part of the deliverable either.** Show it to the dev in the chat, in one line each, and **never** write it into the spec or the Jira comment. It is a heads-up about a discrepancy (the diff carrying another ticket's changes, the spec disagreeing with the code), and QA has no use for it.
 
-4. **Read it before it goes anywhere.** Four checks, and you fix what fails:
+4. **Read it before it goes anywhere.** Five checks, and you fix what fails:
    - **No absolute disk path.** Paths are relative to the repo root.
    - **No preamble, no meta-commentary, no sign-off.**
    - **Every `Then` is observable on screen.** Not "the sort helper groups the ICC family first", but "the options appear in this exact order: ...". If a `Then` names a function, QA cannot run it.
-   - **One ID and one category tag per scenario, exactly one each.** The tag line is the ID plus a category from the canonical list (`@happy-path`, `@negative`, `@edge`, `@validation`, `@permissions`, `@regression`), e.g. `@GT2998-PRESET-01 @regression`. A `Scenario Outline` carries one ID and one category that cover every row.
+   - **One ID and one category tag per scenario, exactly one each.** The tag line is the ID plus a category from the canonical list (`@happy-path`, `@negative`, `@edge`, `@validation`, `@permissions`, `@regression`), e.g. `@GT2998-07 @regression`. The ID is `@<KEY><NN>` and carries nothing else: no area, no acceptance criterion, no toggle state. A `Scenario Outline` carries one ID and one category that cover every row.
+   - **The acceptance-criteria banners are there, and so is the legend.** One `# ========== ACn — ... ==========` per acceptance criterion in the ticket's order, a final `# ========== Beyond the AC — found by FE ==========`, and one `# ACn = ...` legend line under `Feature:`. A banner with no scenarios under it is a coverage gap: keep the banner and raise it with the dev. Skip all of this when the ticket has no acceptance criteria, which is the usual shape of a bug.
 
    This text goes straight into a Jira ticket the whole team reads. A tester will act on it without being able to check it against the code.
 
-   **IDs are stable.** A scenario that survives keeps its ID. Never renumber to close a gap left by a deleted one. QA may already have a test tied to that ID.
+   **IDs are stable.** A scenario that survives keeps its ID. Never renumber to close a gap left by a deleted one. QA may already have a test tied to that ID. A ticket whose comment was published before the banners existed keeps its old IDs too: reformat the grouping around them, never restamp them.
 
 5. **Write them into the spec**, as a `## Suggested QA scenarios` section. Its first line is an HTML comment that carries the id of the Jira comment, followed by a one-line note that frames the block as a suggestion, not a mandate, so the next run knows what to edit:
 
