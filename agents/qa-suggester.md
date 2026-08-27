@@ -16,7 +16,7 @@ You are given the ticket key, the spec, and the ticket's diff. Go get the rest y
 2. **The Confluence pages.** Check `getJiraIssueRemoteIssueLinks` and the description for smartlinks, then read them with `getConfluencePage`.
    - **Do not read every link.** A ticket often links an estimation page: swag tables, story points, placeholder prose like "Brief summary of the need" or "Notes & challenges as list or prose". That page has nothing for QA. Skip it.
    - Keep the page with the functional detail: what each screen has to do, what stays unchanged, what is out of scope.
-3. **The spec and the diff.** The spec carries the intent and the domain rules. The diff carries what really shipped.
+3. **The spec and the diff.** The spec carries the intent and the domain rules. The diff carries what really shipped. **Ignore config and secret files: `.npmrc`, `.envrc`, and any `.env*` file (`.env`, `.env.local`, ...). Never read them or write a scenario about them, even if they appear in the diff.**
 
 If a source is missing, say so in one line and work with the rest. Never block on it.
 

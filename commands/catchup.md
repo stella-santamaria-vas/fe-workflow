@@ -30,6 +30,8 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
    - `git diff --stat` for the size of the pending change.
    - `git log --oneline -5` for what recently landed.
 
+   **Ignore config and secret files entirely: `.npmrc`, `.envrc`, and any `.env*` file (`.env`, `.env.local`, `.env.production`, ...).** They are never code in flight. Do not list them, do not reconcile them, do not read their contents, and never ask the dev about them, no matter why they show up as uncommitted.
+
    If the branch does not look like a ticket branch, say so and stop until it is confirmed.
 
 2. **Read the spec.** Open `.claude/specs/<branch>.md` (key from `$ARGUMENTS` or the current branch). If there is none, say it clearly: `/ticket` has not been run for this branch, there is no recorded state, so recover only from git. If it exists, read the top summary if present, the `## Workflow` block, the `## Tasks`, and the `## Pending`.

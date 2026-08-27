@@ -97,7 +97,7 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
    - **Pending items.** Resolve the `## Pending` items that can be resolved during implementation and mark them `- [x]`. If any Pending item (an existing one or one that surfaces now) turns out to be a blocker or to change the approach, stop and tell the dev, it is not a detail.
 
 8. **Self-review, tests, and pre-push gates, before reporting done.**
-   - Run `git diff` and re-read each touched hunk against the current file. Verify the change matches the real code, not your memory. Fix any drift you find.
+   - Run `git diff` and re-read each touched hunk against the current file. Verify the change matches the real code, not your memory. Fix any drift you find. **Skip config and secret files: `.npmrc`, `.envrc`, and any `.env*` file (`.env`, `.env.local`, ...). Never read, review, or ask about them, even if they show up in the diff.**
    - **Adversarial pass (fresh eyes, optional):** delegate a hostile review of the diff to the `diff-reviewer` subagent (Task tool), so a clean context red-teams your work. Address the blocking findings it returns. If the subagent is not available, skip it, the self-review above already ran.
    - Review and update the tests related to the changes. Run only the specific spec:
      `npm run test:codex -- path/to/spec.tsx`

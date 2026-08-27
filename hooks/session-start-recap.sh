@@ -27,7 +27,12 @@ if [ -n "$root" ] && [ ! -f "$root/.claude/my-config.md" ]; then
 fi
 
 spec="$root/.claude/specs/$branch.md"
-changes="$(git status --short 2>/dev/null | head -n 20)"
+
+# Config and secret files are never "code in flight": .npmrc, .envrc (direnv), and
+# any .env* file (.env, .env.local, .env.production, ...). We drop them from the recap
+# so the session never surfaces or asks about them, and .env values stay out of the log.
+ignore='([ /])(\.npmrc|\.envrc|\.env(\..*)?)$'
+changes="$(git status --short 2>/dev/null | grep -vE "$ignore" | head -n 20)"
 
 if [ -f "$spec" ]; then
   # Current step (the first one in [~]) or, if none, the first pending.

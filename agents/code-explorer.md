@@ -12,6 +12,7 @@ Your job, given the ticket's feature area from the task, find and report:
 - Existing helpers or utilities to reuse before writing new ones.
 
 Rules:
+- **Never open config or secret files: `.npmrc`, `.envrc`, and any `.env*` file (`.env`, `.env.local`, ...). Skip them in every Glob/Grep/Read, never read their contents, and never report them as a relevant file.**
 - Ground every finding in a real file and line. Do not guess or invent.
 - Be concise: a short, scannable list, not a file dump. The dev confirms it, you do not decide the spec.
 - If you find nothing relevant, say so plainly.

@@ -72,7 +72,7 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
 6. **Opt-in exploration.** Before searching anything, ask: _"Should I look for related tickets and explore the codebase to pre-fill Related Tickets and Related Files? If you already know what applies, you can fill it in and we save tokens."_
    - If **yes**:
      - **Related Tickets:** quick search with `searchJiraIssuesUsingJql` (same epic / labels), in this thread.
-     - **Related Files (delegate the heavy part):** hand the codebase exploration to the `code-explorer` subagent (Task tool), so this thread stays clean. It reads the ticket's area read-only and returns a short summary of the relevant files and the real conventions. If the subagent is not available, fall back to a Glob/Grep pass here.
+     - **Related Files (delegate the heavy part):** hand the codebase exploration to the `code-explorer` subagent (Task tool), so this thread stays clean. It reads the ticket's area read-only and returns a short summary of the relevant files and the real conventions. If the subagent is not available, fall back to a Glob/Grep pass here. **Either way, never open config or secret files: `.npmrc`, `.envrc`, and any `.env*` file. Skip them in every Glob/Grep/Read and never report them.**
      - Report what you found and have the dev confirm. The source of truth is what they put in the sections.
    - If **no**: leave Related Tickets and Related Files with `[fill in: ...]` and continue.
 

@@ -50,6 +50,7 @@ Use the spec (`.claude/specs/<branch>.md`) as the main source. If the spec has a
 - **Goal (subsection inside Background):** one or two sentences. The value to the user and the direct technical objective.
 - **Changes done:** always in past tense. Format: `Component or element name: past-tense verb + what changed and what for`.
 - **Always to the bone:** one idea per sentence. If something shows in the diff, do not repeat it.
+- **Ignore config and secret files: `.npmrc`, `.envrc`, and any `.env*` file. Never describe or mention them in the PR, even if they appear in the diff.**
 - **No em dashes and no semicolons.**
 
 ## Step 3: Write and apply the PR
