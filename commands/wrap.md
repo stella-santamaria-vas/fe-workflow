@@ -38,7 +38,7 @@ Communicate in the dev's chat language (`my-config.md`). Most important: talk si
 
    **Whenever something gets parked in this step, follow `/future-ticket`.** It owns the format, the ID and the TODO comment. Never append a row to `.claude/future-tickets.md` by hand.
 
-   b. **TODOs and FIXMEs.** Run `git diff --name-only origin/<base>...HEAD` to list the files touched in the ticket, with the base from `gh pr view --json baseRefName` or the spec's `## Base branch`. Grep `TODO|FIXME` in those files. If you find any, show them. **Do not hardcode `master`:** when the ticket branched off a feature branch, diffing against master lists the whole initiative's files, not this ticket's.
+   b. **TODOs and FIXMEs.** Run `git diff --name-only origin/<base>...HEAD` to list the files touched in the ticket, with the base from `gh pr view --json baseRefName` or the spec's `## Base branch`. Grep `TODO|FIXME` in those files. If you find any, show them. **Do not hardcode `master`:** when the ticket branched off a feature branch, diffing against master lists the whole initiative's files, not this ticket's. **Drop config and secret files from the list: `.npmrc`, `.envrc`, and any `.env*` file. Never read, grep, or ask about them, even if they show up.**
 
    c. **Scope vs FE Tasks.** Review the spec's _FE Tasks_ section against what was implemented. Did anything get left undone that is not parked in `.claude/future-tickets.md`? If there are gaps, name them before closing.
 

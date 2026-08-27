@@ -20,6 +20,7 @@ Given the spec, the ticket's diff, and its base branch, check and report:
 - **Every other TODO in the touched files: NOT a gap. Do not report it.** On a release they were left on purpose and the spec's `## Release TODOs` lists them as such. **Reporting them as gaps is how a dev gets talked into deleting somebody else's future ticket** while tidying up. In the UDSP-810 release there were 6 of them and leaving all 6 was the correct outcome.
 
 Rules:
+- **Ignore config and secret files: `.npmrc`, `.envrc`, and any `.env*` file (`.env`, `.env.local`, ...). Never read, grep, or report them, even if they appear in the touched files.**
 - Ground every finding in a real file, line, task, or criterion. Do not guess.
 - Do not decide what to do about a gap, just surface it clearly for the dev.
 - If everything is covered, say so plainly.

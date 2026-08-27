@@ -110,7 +110,7 @@ Suggested for QA: <what only they can confirm>
 
 2. **Generate the scenarios.** Delegate to the `qa-suggester` subagent (Task tool). Give it the ticket key, the path to the spec, and the diff, **all relative to the repo root. Never hand it an absolute path**, it tends to echo them back. It fetches the Jira and the Confluence itself. If the subagent is not available, do the work here following the `qa-suggester` agent's own rules.
 
-   **The diff:** `git diff origin/<base>...HEAD`, with the base from `gh pr view --json baseRefName`, falling back to the spec's `## Base branch`. **Never hardcode `master`:** when the ticket branched off a feature branch, diffing against master brings the whole initiative's changes, not this ticket's.
+   **The diff:** `git diff origin/<base>...HEAD`, with the base from `gh pr view --json baseRefName`, falling back to the spec's `## Base branch`. **Never hardcode `master`:** when the ticket branched off a feature branch, diffing against master brings the whole initiative's changes, not this ticket's. **Ignore config and secret files: `.npmrc`, `.envrc`, and any `.env*` file. Never read them or base a scenario on them, even if they appear in the diff.**
 
 3. **Keep only the deliverable: the `Feature` block.** A title, a trailing file list, a closing remark, an "out of scope" list, is not part of it. Drop it.
 

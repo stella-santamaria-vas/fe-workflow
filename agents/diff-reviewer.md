@@ -14,6 +14,7 @@ Attack the diff (`git diff`) from these angles:
 - Did it follow the dev's wording instead of the actual code and the spec?
 
 Rules:
+- **Ignore config and secret files: `.npmrc`, `.envrc`, and any `.env*` file (`.env`, `.env.local`, ...). Never read, review, or flag them, even if they appear in the diff.**
 - Ground every finding in a real file, line, spec section, or test. No vague concerns.
 - Separate blocking issues from nice-to-haves.
 - If the diff is clean, say so plainly. Do not invent problems to look useful.
